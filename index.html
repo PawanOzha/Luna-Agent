@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>W.F.M</title>
+    <style>
+      /* Only style the loading screen - don't interfere with React app */
+      #loading-screen {
+        position: fixed;
+        inset: 0;
+        background-color: #131112;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 99999;
+        color: #d8e2dc;
+      }
+
+      #loading-screen.hidden {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.5s ease-out;
+      }
+
+      #loading-screen .loader {
+        width: 48px;
+        height: 48px;
+        border: 3px solid #d8e2dc20;
+        border-top-color: #d8e2dc;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      #loading-screen .loading-text {
+        margin-top: 24px;
+        font-size: 14px;
+        color: #d8e2dc80;
+        animation: pulse 2s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: 0.5; }
+        50% { opacity: 1; }
+      }
+
+      #loading-screen .app-name {
+        margin-top: 8px;
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        color: #d8e2dc;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+      <div class="loader"></div>
+      <div class="loading-text">Loading application...</div>
+      <div class="app-name">W.F.M</div>
+    </div>
+
+    <!-- React Root -->
+    <div id="root"></div>
+
+    <script type="module" src="/src/main.tsx"></script>
+
+    <!-- Hide loading screen when React is ready -->
+    <script>
+      window.addEventListener('DOMContentLoaded', () => {
+        // Wait for React to mount
+        const checkReact = setInterval(() => {
+          const root = document.getElementById('root');
+          if (root && root.children.length > 0) {
+            const loader = document.getElementById('loading-screen');
+            if (loader) {
+              loader.classList.add('hidden');
+              setTimeout(() => loader.remove(), 500);
+            }
+            clearInterval(checkReact);
+          }
+        }, 100);
+
+        // Fallback: Remove after 30 seconds even if React didn't load
+        setTimeout(() => {
+          const loader = document.getElementById('loading-screen');
+          if (loader) {
+            loader.classList.add('hidden');
+            setTimeout(() => loader.remove(), 500);
+          }
+          clearInterval(checkReact);
+        }, 30000);
+      });
+    </script>
+  </body>
+</html>
